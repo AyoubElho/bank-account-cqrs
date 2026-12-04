@@ -1,0 +1,10 @@
+PASS Application health and OpenAPI
+PASS Account creation and automatic activation
+PASS SSE initial history, live debit, and filtering by account
+PASS Credit/debit projection and ordered statement
+PASS Overdraft, amount precision, currency, and status validation
+PASS Suspension blocks writes and reactivation succeeds
+PASS Missing accounts return HTTP 404
+PASS Concurrent debits cannot overdraw the account
+PASS Rejected commands leave balance and history unchanged
+All 9 checks passed. Account: 423383eb-918f-4c03-925f-08dbe192babf

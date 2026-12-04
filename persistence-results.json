@@ -1,0 +1,168 @@
+{
+  "testedAt": "2026-12-04T16:46:19.521839+00:00",
+  "restartedServices": [
+    "app",
+    "postgres",
+    "axonserver"
+  ],
+  "beforeRestart": {
+    "account": {
+      "id": "423383eb-918f-4c03-925f-08dbe192babf",
+      "balance": "1125.25",
+      "currency": "MAD",
+      "status": "ACTIVE",
+      "createdAt": "2026-12-04T16:38:33.204604Z"
+    },
+    "operations": [
+      {
+        "id": "2b34233b-5f0b-4a99-855e-b60b9ac8ff55",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "250.50",
+        "balanceAfter": "1250.50",
+        "occurredAt": "2026-12-04T16:38:33.939738Z",
+        "sequenceNumber": 2
+      },
+      {
+        "id": "650da757-443c-4491-8a6c-a8b8d724f486",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "125.25",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:38:34.640504Z",
+        "sequenceNumber": 3
+      },
+      {
+        "id": "779436c1-b62f-4a2a-b23c-817451b08bab",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.26",
+        "occurredAt": "2026-12-04T16:42:43.128685Z",
+        "sequenceNumber": 6
+      },
+      {
+        "id": "965c03f3-b49e-4fd1-a8f1-f1a19d1605bb",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:42:43.383067Z",
+        "sequenceNumber": 7
+      }
+    ]
+  },
+  "afterRestart": {
+    "account": {
+      "id": "423383eb-918f-4c03-925f-08dbe192babf",
+      "balance": "1125.25",
+      "currency": "MAD",
+      "status": "ACTIVE",
+      "createdAt": "2026-12-04T16:38:33.204604Z"
+    },
+    "operations": [
+      {
+        "id": "2b34233b-5f0b-4a99-855e-b60b9ac8ff55",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "250.50",
+        "balanceAfter": "1250.50",
+        "occurredAt": "2026-12-04T16:38:33.939738Z",
+        "sequenceNumber": 2
+      },
+      {
+        "id": "650da757-443c-4491-8a6c-a8b8d724f486",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "125.25",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:38:34.640504Z",
+        "sequenceNumber": 3
+      },
+      {
+        "id": "779436c1-b62f-4a2a-b23c-817451b08bab",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.26",
+        "occurredAt": "2026-12-04T16:42:43.128685Z",
+        "sequenceNumber": 6
+      },
+      {
+        "id": "965c03f3-b49e-4fd1-a8f1-f1a19d1605bb",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:42:43.383067Z",
+        "sequenceNumber": 7
+      }
+    ]
+  },
+  "afterNewCommands": {
+    "account": {
+      "id": "423383eb-918f-4c03-925f-08dbe192babf",
+      "balance": "1125.25",
+      "currency": "MAD",
+      "status": "ACTIVE",
+      "createdAt": "2026-12-04T16:38:33.204604Z"
+    },
+    "operations": [
+      {
+        "id": "2b34233b-5f0b-4a99-855e-b60b9ac8ff55",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "250.50",
+        "balanceAfter": "1250.50",
+        "occurredAt": "2026-12-04T16:38:33.939738Z",
+        "sequenceNumber": 2
+      },
+      {
+        "id": "650da757-443c-4491-8a6c-a8b8d724f486",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "125.25",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:38:34.640504Z",
+        "sequenceNumber": 3
+      },
+      {
+        "id": "779436c1-b62f-4a2a-b23c-817451b08bab",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.26",
+        "occurredAt": "2026-12-04T16:42:43.128685Z",
+        "sequenceNumber": 6
+      },
+      {
+        "id": "965c03f3-b49e-4fd1-a8f1-f1a19d1605bb",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:42:43.383067Z",
+        "sequenceNumber": 7
+      },
+      {
+        "id": "2bb8f315-bc66-43b9-962a-2f687c919392",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "CREDIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.26",
+        "occurredAt": "2026-12-04T16:45:28.163349Z",
+        "sequenceNumber": 8
+      },
+      {
+        "id": "098736a1-0d77-4c1e-b07c-e73eda13652e",
+        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "type": "DEBIT",
+        "amount": "0.01",
+        "balanceAfter": "1125.25",
+        "occurredAt": "2026-12-04T16:45:28.329532Z",
+        "sequenceNumber": 9
+      }
+    ]
+  },
+  "passed": true
+}

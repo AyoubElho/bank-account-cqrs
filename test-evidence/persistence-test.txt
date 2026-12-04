@@ -1,0 +1,2 @@
+PASS PostgreSQL read model and statement survived service restarts
+PASS Aggregate rehydrated from persistent Axon events and accepted new commands

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bank accounts · TP4</title>
+  <style>
+    :root{font:16px system-ui,sans-serif;color:#16263c;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}header{background:#132a45;color:white;padding:26px max(24px,calc((100vw - 1160px)/2))}h1{margin:6px 0;font-size:28px}header p{color:#c9d8e9;margin:8px 0}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#80e0c4}main{max-width:1208px;margin:auto;padding:28px 24px;display:grid;grid-template-columns:330px 1fr;gap:24px}.card{background:white;border:1px solid #dce3ec;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 3px 10px #122c4504}h2{font-size:18px;margin:0 0 18px}label{display:block;font-size:14px;margin:14px 0 6px}input,select,button{font:inherit;border-radius:6px;padding:10px;border:1px solid #bbc8d7}input,select{width:100%;background:white;color:#16263c}button{cursor:pointer;background:#126c58;color:white;border:0;font-weight:600}button:hover{filter:brightness(.9)}button:focus-visible,a:focus-visible{outline:3px solid #259dff;outline-offset:3px}.wide{width:100%;margin-top:16px}.row{display:flex;gap:10px;margin-top:12px}.row>*{flex:1}.secondary{background:#e9eef5;color:#243a55}.danger{background:#a53236}.muted{color:#61738a;font-size:13px}.balance{font-size:36px;font-weight:700;margin:10px 0}.badge{font-size:12px;background:#d9f2e8;color:#176048;padding:5px 9px;border-radius:20px;display:inline-block}.suspended{background:#fff0d1;color:#805319}#account-id{overflow-wrap:anywhere}.account-choice{display:block;width:100%;background:#f4f7fb;color:#203b5c;text-align:left;margin:8px 0;padding:12px;border:1px solid #dce3ec}.account-choice[aria-pressed=true]{border-color:#126c58;background:#eaf7f1}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e7ecf2}th{color:#61738a;font-size:12px;text-transform:uppercase}td:first-child{white-space:nowrap}.table-wrap{overflow:auto}#message{max-width:1160px;margin:20px auto 0;padding:12px 18px;background:#e4f5ed;border-radius:6px;white-space:pre-wrap}#message.error{background:#ffe8e7;color:#8c2727}#message:empty{display:none}a{color:#16715e}header a{color:#ace9d7}.stream-status{font-size:13px;color:#16715e}#empty{padding:50px 20px;text-align:center;color:#61738a}.heading-row{display:flex;justify-content:space-between;align-items:center;gap:12px}footer{max-width:1160px;margin:0 auto 30px;font-size:13px;color:#61738a;padding:0 24px}@media(max-width:800px){main{grid-template-columns:1fr;padding:16px}header{padding:24px}h1{font-size:24px}.balance{font-size:30px}}
+  </style>
+</head>
+<body>
+<header><span class="tag">Distributed systems · Practical 04</span><h1>Bank accounts</h1><p>CQRS & Event Sourcing with Spring Boot and Axon · <a href="/swagger-ui.html">Open API explorer ↗</a></p></header>
+<div id="message" role="status" aria-live="polite"></div>
+<main>
+  <aside>
+    <section class="card"><h2>Open an account</h2><form id="create-form">
+      <label for="initial">Opening balance</label><input id="initial" name="initialBalance" type="number" min="0" step="0.01" value="1000.00" required>
+      <label for="currency">Currency</label><select id="currency" name="currency"><option>MAD</option><option>EUR</option><option>USD</option></select>
+      <button class="wide">Create & activate</button>
+    </form><p class="muted">New accounts are activated automatically.</p></section>
+    <section class="card"><div class="heading-row"><h2>Your accounts</h2><button id="refresh" class="secondary" aria-label="Refresh accounts">↻</button></div><div id="accounts">Loading…</div></section>
+  </aside>
+  <div>
+    <section id="empty" class="card">Choose an account or create one to get started.</section>
+    <div id="detail" hidden>
+      <section class="card"><div class="heading-row"><h2>Account overview</h2><span id="status" class="badge"></span></div><div id="balance" class="balance"></div><p id="account-id" class="muted"></p>
+        <form id="operation-form"><label for="amount">Transaction amount</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" value="100.00" required><div class="row"><button value="credit">Credit</button><button value="debit" class="secondary">Debit</button></div></form>
+        <button id="toggle-status" class="wide secondary" type="button"></button>
+      </section>
+      <section class="card"><div class="heading-row"><h2>Transaction statement</h2><span id="stream" class="stream-status" aria-live="polite">Connecting…</span></div><p class="muted">Live credit and debit updates via Server-Sent Events. Opening balance is stored as an account creation event.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance after</th></tr></thead><tbody id="operations"></tbody></table></div></section>
+    </div>
+  </div>
+</main>
+<footer>Local learning project · Commands → Aggregate → Event store → Projection → Queries. The read model updates asynchronously.</footer>
+<script>
+  const $ = id => document.getElementById(id);
+  let selectedId, selectedAccount, stream;
+  const money = (value, currency) => new Intl.NumberFormat(undefined, {style:'currency',currency}).format(value);
+  const message = (text, error=false) => { $('message').textContent=text; $('message').className=error?'error':''; };
+  async function api(path, method='GET', body) {
+    const response=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+    if (!response.ok) {const problem=await response.json();throw new Error(problem.detail || 'Request failed');}
+    return response.status===204?null:response.json();
+  }
+  async function refreshAccounts() {
+    const accounts=await api('/queries/accounts');
+    $('accounts').replaceChildren();
+    if (!accounts.length) $('accounts').textContent='No accounts yet.';
+    for (const account of accounts) {
+      const button=document.createElement('button');button.className='account-choice';
+      button.textContent=account.id.slice(0,8)+'… · '+money(account.balance,account.currency);
+      button.setAttribute('aria-pressed',account.id===selectedId);
+      button.addEventListener('click',()=>selectAccount(account.id).catch(e=>message(e.message,true)));
+      $('accounts').append(button);
+    }
+    return accounts;
+  }
+  async function refreshStatement() {
+    if (!selectedId) return;
+    const id=selectedId, statement=await api('/queries/accounts/'+id+'/statement');
+    if (id!==selectedId) return;
+    selectedAccount=statement.account;
+    $('detail').hidden=false;$('empty').hidden=true;
+    $('balance').textContent=money(selectedAccount.balance,selectedAccount.currency);
+    $('account-id').textContent='Account '+id;
+    $('status').textContent=selectedAccount.status;
+    $('status').className='badge '+(selectedAccount.status==='SUSPENDED'?'suspended':'');
+    $('toggle-status').textContent=selectedAccount.status==='ACTIVE'?'Suspend account':'Reactivate account';
+    $('operations').replaceChildren();
+    for (const operation of statement.operations) {
+      const row=document.createElement('tr');
+      for(const value of [new Date(operation.occurredAt).toLocaleString(),operation.type,money(operation.amount,selectedAccount.currency),money(operation.balanceAfter,selectedAccount.currency)]) {
+        const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+      }
+      $('operations').append(row);
+    }
+    return statement;
+  }
+  async function selectAccount(id) {
+    stream?.close();selectedId=id;
+    await refreshStatement();await refreshAccounts();
+    $('stream').textContent='Live updates connecting…';
+    stream=new EventSource('/queries/accounts/'+id+'/watch');
+    stream.onopen=()=>{$('stream').textContent='● Live updates';};
+    stream.onmessage=()=>{Promise.all([refreshStatement(),refreshAccounts()]).catch(e=>message(e.message,true));};
+    stream.onerror=()=>{$('stream').textContent='Reconnecting…';};
+  }
+  async function waitForProjection(check) {
+    for(let attempt=0;attempt<40;attempt++) {
+      if(await check()) return;
+      await new Promise(resolve=>setTimeout(resolve,250));
+    }
+    throw new Error('Command accepted; the read model is still catching up. Refresh shortly.');
+  }
+  async function action(form, work) {
+    const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+    try {await work();} catch(error) {message(error.message,true);} finally {buttons.forEach(b=>b.disabled=false);}
+  }
+  $('create-form').addEventListener('submit',event=>{event.preventDefault();action(event.currentTarget,async()=>{
+    const {id}=await api('/commands/accounts','POST',{initialBalance:$('initial').value,currency:$('currency').value});
+    await waitForProjection(async()=> (await refreshAccounts()).some(a=>a.id===id&&a.status==='ACTIVE'));
+    await selectAccount(id);message('Account created and activated.');
+  });});
+  $('operation-form').addEventListener('submit',event=>{event.preventDefault();const type=event.submitter.value;action(event.currentTarget,async()=>{
+    const id=selectedId, previousCount=(await refreshStatement()).operations.length;
+    await api('/commands/accounts/'+id+'/'+type,'POST',{amount:$('amount').value});
+    await waitForProjection(async()=>{const statement=await refreshStatement();return statement&&statement.operations.length>previousCount;});
+    await refreshAccounts();message(type==='credit'?'Credit recorded.':'Debit recorded.');
+  });});
+  $('toggle-status').addEventListener('click',()=>action($('detail'),async()=>{
+    const status=selectedAccount.status==='ACTIVE'?'SUSPENDED':'ACTIVE';
+    await api('/commands/accounts/'+selectedId+'/status','PATCH',{status});
+    await waitForProjection(async()=>{await refreshStatement();return selectedAccount.status===status;});
+    message('Account status updated.');
+  }));
+  $('refresh').addEventListener('click',()=>Promise.all([refreshAccounts(),refreshStatement()]).catch(e=>message(e.message,true)));
+  window.addEventListener('beforeunload',()=>stream?.close());
+  refreshAccounts().catch(e=>message(e.message,true));
+</script>
+</body>
+</html>
