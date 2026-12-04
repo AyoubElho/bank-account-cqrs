@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏦 Bank Account · CQRS & Event Sourcing
+# Bank Account · CQRS & Event Sourcing
 
 **De la commande bancaire au relevé en temps réel : une application complète avec Spring Boot et Axon.**
 
@@ -13,26 +13,41 @@
 
 **ENSET · S9 · Microservices · Activité pratique n°4**
 
-[Démarrer](#démarrage) · [Architecture](#architecture) · [API](#api) · [Tests](#vérification) · [Résultats détaillés](TEST-RESULTS.md)
+[Démarrer](#démarrage) · [Captures](#interface-et-captures) · [Architecture](#architecture) · [API](#api) · [Tests](#vérification)
 
 </div>
 
 Cette application de gestion de comptes bancaires met en pratique **CQRS** et **Event Sourcing** : les commandes valident les règles métier, les événements constituent l'historique de référence et une projection PostgreSQL fournit les lectures. Les opérations arrivent dans l'interface par **Server-Sent Events**.
 
-![Interface bancaire : compte actif avec un solde de 1 125,25 MAD](screenshot.jpg)
+![Navigation claire, actions bleues et relevé bancaire signé](docs/screenshots/02-desktop-overview.jpg)
+
+## Interface et captures
+
+La navigation relie les sections **Open account**, **Accounts**, **Overview** et **Statement**. Les deux dernières deviennent disponibles après sélection d’un compte. Les surfaces sont neutres, les actions et la sélection utilisent le bleu, et le vert reste réservé aux crédits et aux statuts actifs.
+
+Le relevé affiche les montants signés, les soldes alignés et les numéros de séquence réels. Sur téléphone, toutes les colonnes restent accessibles par défilement horizontal. Le clavier, les libellés de formulaire, les messages d’erreur annoncés et les contrastes de texte ont été vérifiés.
+
+| Relevé sur ordinateur | Contrôles sur téléphone |
+| --- | --- |
+| [![Relevé avec historique persistant](docs/screenshots/03-desktop-statement.jpg)](docs/screenshots/03-desktop-statement.jpg) | [![Solde et opérations sur téléphone](docs/screenshots/07-mobile-controls.jpg)](docs/screenshots/07-mobile-controls.jpg) |
+
+**[Voir les 14 captures avant/après, les états du compte et les vues responsive](docs/SCREENSHOTS.md)** · [Audit et choix de design](docs/DESIGN.md)
+
+Ces captures proviennent de l’application en cours d’exécution avec des données de démonstration ; ce sont des vues réelles, pas des maquettes.
 
 ## Fonctionnalités
 
 | Fonctionnalité | Comportement |
 | --- | --- |
-| 🆕 Création de compte | Solde initial, devise ISO 4217 et activation automatique |
-| 💳 Crédit et débit | Validation des montants, du statut et du solde disponible |
-| 🔒 Gestion du statut | Suspension et réactivation ; écritures refusées sur un compte suspendu |
-| 📋 Relevé bancaire | Historique ordonné des opérations et solde après chaque mouvement |
-| ⚡ Suivi en direct | Historique initial puis nouvelles opérations via SSE |
-| 🧭 Exploration des API | Swagger UI et document OpenAPI |
-| 🐳 Stack locale | Application, PostgreSQL, PgAdmin et Axon Server via Docker Compose |
-| ✅ Vérification | 20 tests automatisés, 9 contrôles HTTP/SSE et vérifications de persistance |
+| Création de compte | Solde initial, devise ISO 4217 et activation automatique |
+| Crédit et débit | Validation des montants, du statut et du solde disponible |
+| Gestion du statut | Suspension et réactivation ; écritures refusées sur un compte suspendu |
+| Relevé bancaire | Historique ordonné des opérations et solde après chaque mouvement |
+| Suivi en direct | Historique initial puis nouvelles opérations via SSE |
+| Navigation de la page | Liens vers les sections existantes, avec état courant et disponibilité liée au compte sélectionné |
+| Exploration des API | Swagger UI et document OpenAPI |
+| Stack locale | Application, PostgreSQL, PgAdmin et Axon Server via Docker Compose |
+| Vérification | 20 tests automatisés, 9 contrôles HTTP/SSE et vérifications de persistance |
 
 **Exemple réellement vérifié :** `1 000,00 MAD + 250,50 MAD − 125,25 MAD = 1 125,25 MAD`.
 
@@ -47,11 +62,11 @@ mvn clean package
 docker compose up -d --build
 ```
 
-Docker Compose attend que PostgreSQL et Axon Server soient sains avant de démarrer l'application. Le premier lancement peut prendre quelques minutes. Ouvrir ensuite **[l'interface bancaire](http://localhost:8080)**, créer un compte et effectuer une première opération.
+Docker Compose attend que PostgreSQL et Axon Server soient sains avant de démarrer l'application. Le premier lancement peut prendre quelques minutes. Ouvrir ensuite **[l'interface bancaire](http://127.0.0.1:8080)**, créer un compte et effectuer une première opération. Si `localhost` pointe vers un autre service sur votre machine, utiliser explicitement `127.0.0.1`.
 
 | Service | Adresse |
 | --- | --- |
-| Interface bancaire | http://localhost:8080 |
+| Interface bancaire | http://127.0.0.1:8080 |
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | Document OpenAPI | http://localhost:8080/v3/api-docs |
 | Santé | http://localhost:8080/actuator/health |
@@ -138,6 +153,7 @@ bank-account-cqrs/
 │   └── application-jpa.properties
 ├── src/test/             # Tests Axon et tests d'intégration REST/JPA
 ├── scripts/smoke_test.py # Vérification de la stack réelle avec Python standard
+├── docs/                 # Audit de design et galerie de 14 captures
 ├── test-evidence/        # Résumés des vérifications effectuées
 ├── docker-compose.yml
 ├── Dockerfile
@@ -224,7 +240,7 @@ Le script crée trois comptes de test et vérifie la création, les projections,
 | Tests de l'agrégat Axon | **16 réussis** |
 | Tests d'intégration REST/JPA | **4 réussis** |
 | Contrôles HTTP, SSE et concurrence sur la stack réelle | **9 réussis** |
-| Parcours dans le navigateur | Création, crédit, débit, suspension et réactivation vérifiés |
+| Vérifications du frontend | **10 contrôles réussis** : navigation, comptes, opérations, erreurs, clavier et responsive |
 | Redémarrage et persistance | Historique conservé et nouvelles commandes acceptées |
 
 Ces résultats correspondent à l'exécution du **4 décembre 2026** ; ils ne constituent pas un statut CI automatique. Consulter le [rapport de test](TEST-RESULTS.md), les [résumés Maven et HTTP/SSE](test-evidence/), le [rapport HTTP/SSE](smoke-results.json) et le [rapport de persistance](persistence-results.json).
@@ -254,6 +270,8 @@ Java 21, Spring Boot 3.5.8, Axon Framework 4.12.2, SpringDoc 2.8.13, PostgreSQL 
 Réalisé dans le cadre du TP4 consacré à CQRS et Event Sourcing. La démonstration de **Mohamed Youssfi** et la consigne du cours sont référencées ci-dessus. Le détail du périmètre vérifié figure dans le [rapport](TEST-RESULTS.md#périmètre).
 
 Application pédagogique locale : les identifiants fournis sont des valeurs de démonstration. L'authentification, les virements, la conversion monétaire et le déploiement en production ne font pas partie de ce TP.
+
+La passe de design applique la méthode **unslop**, créée par **Damir Sokolovsky ([@heydamir](https://x.com/heydamir))**, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Les crédits et les neuf passes sont détaillés dans [le rapport de design](docs/DESIGN.md).
 
 <div align="center">
 

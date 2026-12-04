@@ -1,0 +1,48 @@
+{
+  "testedAt": "2026-12-04T18:03:34.648Z",
+  "checks": [
+    {
+      "check": "Navigation: disabled until account selection, then working section anchors and active state",
+      "passed": true
+    },
+    {
+      "check": "Account creation: exact opening balance, active status and empty ledger",
+      "passed": true,
+      "accountId": "998f1eac-3c64-458e-97a4-cce95ef42901"
+    },
+    {
+      "check": "Credit/debit: exact balance, signed money and live SSE",
+      "passed": true
+    },
+    {
+      "check": "Suspension: writes rejected with accessible error and unchanged statement",
+      "passed": true
+    },
+    {
+      "check": "Reactivation and overdraft: active account rejects excessive debit without a balance change",
+      "passed": true
+    },
+    {
+      "check": "Tablet: navigation and two-column account controls fit without page overflow",
+      "passed": true,
+      "viewport": "768x1024"
+    },
+    {
+      "check": "Phone: working navigation, readable account controls and contained ledger scrolling",
+      "passed": true,
+      "viewport": "390x640"
+    },
+    {
+      "check": "Phone ledger: keyboard horizontal scrolling reveals amounts without scrolling the page sideways",
+      "passed": true
+    },
+    {
+      "check": "Keyboard: account reactivation works with Enter",
+      "passed": true
+    },
+    {
+      "check": "API explorer link opens Swagger with command and query endpoints",
+      "passed": true
+    }
+  ]
+}

@@ -62,6 +62,16 @@ Un second redémarrage du broker a également été vérifié avec l'application
 
 La dernière vérification de persistance et son relevé sont conservés dans `persistence-results.json`.
 
+## Vérification après la passe de design
+
+Le frontend a été empaqueté de nouveau avec Maven : **20 tests réussis**, sans échec ni erreur. La navigation, les couleurs, les lignes de relevé et les états accessibles ont ensuite été vérifiés dans le navigateur.
+
+**10 contrôles du frontend réussis**, conservés dans [test-evidence/frontend-checks.json](test-evidence/frontend-checks.json) : navigation liée à la sélection du compte, création, crédit/débit avec SSE, suspension, réactivation et découvert, affichage tablette, affichage téléphone, défilement du relevé au clavier, activation d'un bouton avec Entrée et accès à Swagger.
+
+Les contrôles responsive ont utilisé des viewports CSS de **768 × 1 024** et **390 × 640**. Les captures peuvent avoir une résolution d'image différente selon l'échelle d'affichage du navigateur. La [galerie de 14 captures](docs/SCREENSHOTS.md) montre les états réellement observés.
+
+Les identifiants HTML, les associations label/champ, les cibles des liens de navigation et la syntaxe JavaScript ont été vérifiés. Les huit couples de couleurs de texte contrôlés ont tous un contraste d'au moins **4,5:1**. Il s'agit de vérifications ciblées ; aucun audit exhaustif d'accessibilité ou test sur tous les navigateurs n'est revendiqué.
+
 ## Périmètre
 
 L'implémentation suit les exigences écrites de la consigne Classroom. La vidéo fournie reste une référence du devoir ; elle n'a pas été vérifiée image par image.

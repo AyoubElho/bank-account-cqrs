@@ -1,7 +1,7 @@
 {
-  "testedAt": "2026-12-04T16:38:36.041813+00:00",
-  "baseUrl": "http://localhost:8080",
-  "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+  "testedAt": "2026-12-04T18:04:26.667616+00:00",
+  "baseUrl": "http://127.0.0.1:8080",
+  "accountId": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
   "checks": [
     "Application health and OpenAPI",
     "Account creation and automatic activation",
@@ -15,49 +15,49 @@
   ],
   "sseOperations": [
     {
-      "id": "2b34233b-5f0b-4a99-855e-b60b9ac8ff55",
-      "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+      "id": "291ae5e4-4cef-4620-952b-c17646e2744f",
+      "accountId": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
       "type": "CREDIT",
       "amount": "250.50",
       "balanceAfter": "1250.50",
-      "occurredAt": "2026-12-04T16:38:33.939738Z",
+      "occurredAt": "2026-12-04T18:04:25.385592Z",
       "sequenceNumber": 2
     },
     {
-      "id": "650da757-443c-4491-8a6c-a8b8d724f486",
-      "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+      "id": "7f9438ec-7587-4f90-bf68-6febcc25fc89",
+      "accountId": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
       "type": "DEBIT",
       "amount": "125.25",
       "balanceAfter": "1125.25",
-      "occurredAt": "2026-12-04T16:38:34.640504069Z",
+      "occurredAt": "2026-12-04T18:04:25.685170401Z",
       "sequenceNumber": 3
     }
   ],
   "statement": {
     "account": {
-      "id": "423383eb-918f-4c03-925f-08dbe192babf",
+      "id": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
       "balance": "1125.25",
       "currency": "MAD",
       "status": "ACTIVE",
-      "createdAt": "2026-12-04T16:38:33.204604Z"
+      "createdAt": "2026-12-04T18:04:25.290347Z"
     },
     "operations": [
       {
-        "id": "2b34233b-5f0b-4a99-855e-b60b9ac8ff55",
-        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "id": "291ae5e4-4cef-4620-952b-c17646e2744f",
+        "accountId": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
         "type": "CREDIT",
         "amount": "250.50",
         "balanceAfter": "1250.50",
-        "occurredAt": "2026-12-04T16:38:33.939738Z",
+        "occurredAt": "2026-12-04T18:04:25.385592Z",
         "sequenceNumber": 2
       },
       {
-        "id": "650da757-443c-4491-8a6c-a8b8d724f486",
-        "accountId": "423383eb-918f-4c03-925f-08dbe192babf",
+        "id": "7f9438ec-7587-4f90-bf68-6febcc25fc89",
+        "accountId": "1a60add5-62e3-4ebf-8a71-d84d6662e2d2",
         "type": "DEBIT",
         "amount": "125.25",
         "balanceAfter": "1125.25",
-        "occurredAt": "2026-12-04T16:38:34.640504Z",
+        "occurredAt": "2026-12-04T18:04:25.685170Z",
         "sequenceNumber": 3
       }
     ]

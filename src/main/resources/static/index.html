@@ -5,38 +5,189 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bank accounts · TP4</title>
   <style>
-    :root{font:16px system-ui,sans-serif;color:#16263c;background:#f3f6fa}*{box-sizing:border-box}body{margin:0}header{background:#132a45;color:white;padding:26px max(24px,calc((100vw - 1160px)/2))}h1{margin:6px 0;font-size:28px}header p{color:#c9d8e9;margin:8px 0}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#80e0c4}main{max-width:1208px;margin:auto;padding:28px 24px;display:grid;grid-template-columns:330px 1fr;gap:24px}.card{background:white;border:1px solid #dce3ec;border-radius:12px;padding:22px;margin-bottom:20px;box-shadow:0 3px 10px #122c4504}h2{font-size:18px;margin:0 0 18px}label{display:block;font-size:14px;margin:14px 0 6px}input,select,button{font:inherit;border-radius:6px;padding:10px;border:1px solid #bbc8d7}input,select{width:100%;background:white;color:#16263c}button{cursor:pointer;background:#126c58;color:white;border:0;font-weight:600}button:hover{filter:brightness(.9)}button:focus-visible,a:focus-visible{outline:3px solid #259dff;outline-offset:3px}.wide{width:100%;margin-top:16px}.row{display:flex;gap:10px;margin-top:12px}.row>*{flex:1}.secondary{background:#e9eef5;color:#243a55}.danger{background:#a53236}.muted{color:#61738a;font-size:13px}.balance{font-size:36px;font-weight:700;margin:10px 0}.badge{font-size:12px;background:#d9f2e8;color:#176048;padding:5px 9px;border-radius:20px;display:inline-block}.suspended{background:#fff0d1;color:#805319}#account-id{overflow-wrap:anywhere}.account-choice{display:block;width:100%;background:#f4f7fb;color:#203b5c;text-align:left;margin:8px 0;padding:12px;border:1px solid #dce3ec}.account-choice[aria-pressed=true]{border-color:#126c58;background:#eaf7f1}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e7ecf2}th{color:#61738a;font-size:12px;text-transform:uppercase}td:first-child{white-space:nowrap}.table-wrap{overflow:auto}#message{max-width:1160px;margin:20px auto 0;padding:12px 18px;background:#e4f5ed;border-radius:6px;white-space:pre-wrap}#message.error{background:#ffe8e7;color:#8c2727}#message:empty{display:none}a{color:#16715e}header a{color:#ace9d7}.stream-status{font-size:13px;color:#16715e}#empty{padding:50px 20px;text-align:center;color:#61738a}.heading-row{display:flex;justify-content:space-between;align-items:center;gap:12px}footer{max-width:1160px;margin:0 auto 30px;font-size:13px;color:#61738a;padding:0 24px}@media(max-width:800px){main{grid-template-columns:1fr;padding:16px}header{padding:24px}h1{font-size:24px}.balance{font-size:30px}}
+    :root {
+      font: 14px/1.5 system-ui, sans-serif;
+      color: #1e2734;
+      background: #f7f7f5;
+      --ink: #1e2734;
+      --secondary: #4f5b68;
+      --muted: #66717c;
+      --line: #dde2e6;
+      --accent: #2c4b99;
+      --green: #166449;
+      --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    button, a { transition: background-color 160ms cubic-bezier(.22,1,.36,1), color 160ms cubic-bezier(.22,1,.36,1), border-color 160ms cubic-bezier(.22,1,.36,1); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    .skip-link { position: absolute; top: -80px; left: 16px; z-index: 2; padding: 12px 16px; background: white; }
+    .skip-link:focus { top: 8px; }
+    header { background: white; color: var(--ink); border-bottom: 1px solid var(--line); }
+    .topbar { max-width: 1440px; min-height: 80px; margin: auto; padding: 16px 32px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; }
+    h1 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+    .tag { margin: 0; color: var(--muted); font-size: 12px; line-height: 20px; }
+    .workspace-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+    .workspace-nav a { display: inline-flex; align-items: center; min-height: 36px; padding: 8px 12px; border-radius: 8px; color: var(--secondary); text-decoration: none; font-size: 12px; }
+    .workspace-nav a:hover { background: #f2f4f7; color: var(--ink); }
+    .workspace-nav a[aria-current=location] { background: #edf1fa; color: var(--accent); font-weight: 500; }
+    .workspace-nav a[aria-disabled=true] { color: var(--muted); cursor: default; background: transparent; }
+    .api-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    .api-link:hover { background: #f2f4f7; }
+    section[id] { scroll-margin-top: 24px; }
+    .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    main { max-width: 1440px; min-height: calc(100vh - 176px); margin: auto; padding: 32px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 32px; align-items: start; }
+    aside, #detail { display: grid; gap: 24px; align-items: start; }
+    .card { min-width: 0; background: white; border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    h2 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; }
+    p { margin: 0; }
+    .heading-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .heading-row.compact { margin-bottom: 16px; }
+    label { display: block; color: var(--secondary); margin-bottom: 8px; }
+    .field + .field { margin-top: 16px; }
+    input, select { width: 100%; min-width: 0; height: 44px; padding: 8px 12px; color: var(--ink); background: #fff; border: 1px solid #b6c0c9; border-radius: 8px; }
+    input[type=number] { font-variant-numeric: tabular-nums; }
+    button { min-height: 44px; padding: 8px 16px; border: 1px solid transparent; border-radius: 8px; background: var(--accent); color: white; font-weight: 500; cursor: pointer; }
+    button:hover { background: #233c7b; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .secondary { background: #f5f6f7; color: var(--ink); border-color: var(--line); }
+    .secondary:hover { background: #e9edf0; }
+    .wide { width: 100%; margin-top: 20px; }
+    .muted { color: var(--muted); font-size: 12px; line-height: 20px; }
+    .form-note { margin-top: 12px; }
+    .icon-button { display: inline-flex; justify-content: center; align-items: center; min-height: 36px; width: 36px; padding: 8px; }
+    #accounts { display: grid; gap: 8px; }
+    .account-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 4px; align-items: center; min-height: 64px; width: 100%; padding: 12px; background: white; border-color: var(--line); color: var(--ink); text-align: left; }
+    .account-choice:hover { background: #f4f6f9; }
+    .account-choice[aria-pressed=true] { background: #edf1fa; border-color: #9badcf; }
+    .account-ref { font-family: var(--mono); font-size: 12px; line-height: 16px; }
+    .account-state { grid-column: 1; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .account-sum { grid-column: 2; grid-row: 1 / 3; font-size: 12px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+    .badge, .stream-status { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; line-height: 20px; white-space: nowrap; color: var(--green); }
+    .badge::before, .stream-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .badge.suspended { color: #805319; }
+    .badge.created { color: var(--muted); }
+    .stream-status[data-state=connecting] { color: var(--muted); }
+    .stream-status[data-state=reconnecting] { color: #805319; }
+    .balance-label { color: var(--secondary); margin-bottom: 4px; }
+    .balance { font-size: clamp(28px, 3.5vw, 40px); line-height: 1.2; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    #account-id { margin-top: 12px; font-family: var(--mono); font-size: 12px; line-height: 20px; color: var(--muted); overflow-wrap: anywhere; }
+    .transaction-controls { display: flex; gap: 24px; align-items: end; border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
+    #operation-form { display: flex; flex: 1; align-items: end; gap: 12px; min-width: 0; }
+    #operation-form .field { flex: 1; max-width: 320px; min-width: 0; }
+    .row { display: flex; gap: 8px; }
+    #toggle-status { min-height: 36px; padding: 4px 0; border: 0; background: transparent; color: var(--secondary); font-size: 12px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+    #toggle-status:hover { color: var(--ink); }
+    .statement-note { margin-top: -8px; margin-bottom: 24px; color: var(--secondary); font-size: 12px; line-height: 20px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13px; }
+    th { font-weight: 400; color: var(--muted); font-size: 12px; line-height: 20px; padding: 0 12px 12px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    td { padding: 16px 12px; border-bottom: 1px solid #edf0f2; vertical-align: middle; }
+    th:first-child, td:first-child { padding-left: 0; }
+    th:last-child, td:last-child { padding-right: 0; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .entry-number { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+    time span { display: block; color: var(--muted); font-size: 12px; line-height: 20px; }
+    .credit { color: var(--green); }
+    .numeric { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .balance-after { font-weight: 500; }
+    .empty-ledger { min-width: 0; color: var(--muted); padding: 24px 0 8px; }
+    #empty { min-height: 360px; display: flex; flex-direction: column; justify-content: center; padding: 40px; }
+    #empty h2 { margin-bottom: 12px; }
+    #empty p { max-width: 360px; color: var(--secondary); }
+    #empty .muted { margin-top: 32px; }
+    #message { max-width: 1376px; margin: 24px auto 0; padding: 12px 16px; border: 1px solid #bdd2c8; border-left: 4px solid var(--green); border-radius: 8px; background: #edf5f0; color: #1f5144; }
+    #message.error { background: #fff4f2; color: #92372f; border-color: #e5c5bf; border-left-color: #a33d32; }
+    #message:empty { display: none; }
+    footer { max-width: 1440px; margin: auto; padding: 0 32px 24px; display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 12px; line-height: 20px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .mobile-hint { display: none; }
+    @media (max-width: 1100px) {
+      .transaction-controls { align-items: start; flex-direction: column; gap: 12px; }
+      #operation-form { width: 100%; }
+      #message { margin-left: 32px; margin-right: 32px; }
+    }
+    @media (max-width: 800px) {
+      .topbar { padding: 16px; gap: 12px 16px; grid-template-columns: minmax(0, 1fr) auto; }
+      .workspace-nav { grid-column: 1 / -1; grid-row: 2; border-top: 1px solid var(--line); padding-top: 12px; }
+      main { grid-template-columns: minmax(0, 1fr); padding: 24px 16px; gap: 24px; }
+      aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+      .card { padding: 20px; }
+      #message { margin: 16px 16px 0; }
+      footer { padding: 0 16px 24px; flex-direction: column; gap: 4px; }
+    }
+    @media (max-width: 560px) {
+      aside { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+      h1 { font-size: 18px; line-height: 24px; }
+      .api-link { font-size: 12px; }
+      .api-link .icon { display: none; }
+      .heading-row { gap: 12px; }
+      .heading-row h2 { font-size: 16px; }
+      .balance { font-size: 32px; }
+      #operation-form { flex-direction: column; align-items: stretch; gap: 16px; }
+      #operation-form .field { max-width: none; }
+      .row > button { flex: 1; }
+      .statement .heading-row { flex-direction: column; align-items: start; gap: 8px; }
+      .mobile-hint { display: block; margin-top: 12px; }
+      #empty { padding: 24px; min-height: 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) { button, a { transition: none; } }
   </style>
 </head>
 <body>
-<header><span class="tag">Distributed systems · Practical 04</span><h1>Bank accounts</h1><p>CQRS & Event Sourcing with Spring Boot and Axon · <a href="/swagger-ui.html">Open API explorer ↗</a></p></header>
+<a class="skip-link" href="#workspace">Skip to accounts</a>
+<header><div class="topbar"><div><h1>Bank accounts</h1><p class="tag">Distributed systems · Practical 04</p></div>
+  <nav class="workspace-nav" aria-label="Account workspace">
+    <a href="#open-account">Open account</a><a href="#accounts-panel" aria-current="location">Accounts</a><a href="#account-overview" data-account-link aria-disabled="true" tabindex="-1">Overview</a><a href="#statement" data-account-link aria-disabled="true" tabindex="-1">Statement</a>
+  </nav>
+  <a class="api-link" href="/swagger-ui.html">API explorer<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></a>
+</div></header>
 <div id="message" role="status" aria-live="polite"></div>
-<main>
+<main id="workspace" tabindex="-1">
   <aside>
-    <section class="card"><h2>Open an account</h2><form id="create-form">
-      <label for="initial">Opening balance</label><input id="initial" name="initialBalance" type="number" min="0" step="0.01" value="1000.00" required>
-      <label for="currency">Currency</label><select id="currency" name="currency"><option>MAD</option><option>EUR</option><option>USD</option></select>
+    <section id="open-account" class="card"><div class="heading-row"><h2>Open an account</h2></div><form id="create-form">
+      <div class="field"><label for="initial">Opening balance</label><input id="initial" name="initialBalance" type="number" min="0" step="0.01" value="1000.00" required></div>
+      <div class="field"><label for="currency">Currency</label><select id="currency" name="currency"><option>MAD</option><option>EUR</option><option>USD</option></select></div>
       <button class="wide">Create & activate</button>
-    </form><p class="muted">New accounts are activated automatically.</p></section>
-    <section class="card"><div class="heading-row"><h2>Your accounts</h2><button id="refresh" class="secondary" aria-label="Refresh accounts">↻</button></div><div id="accounts">Loading…</div></section>
+    </form><p class="muted form-note">Accounts are activated on creation</p></section>
+    <section id="accounts-panel" class="card"><div class="heading-row compact"><h2>Your accounts</h2><button id="refresh" class="secondary icon-button" aria-label="Refresh accounts"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.36-6.36L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.36 6.36L3 16M3 21v-5h5"/></svg></button></div><div id="accounts" aria-label="Accounts">Loading accounts…</div></section>
   </aside>
   <div>
-    <section id="empty" class="card">Choose an account or create one to get started.</section>
+    <section id="empty" class="card"><h2>Your account, entry by entry</h2><p>Select an account to view its balance and statement, or open a new account to record your first transaction</p><p class="muted">Credits and debits appear in the statement as they are recorded</p></section>
     <div id="detail" hidden>
-      <section class="card"><div class="heading-row"><h2>Account overview</h2><span id="status" class="badge"></span></div><div id="balance" class="balance"></div><p id="account-id" class="muted"></p>
-        <form id="operation-form"><label for="amount">Transaction amount</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" value="100.00" required><div class="row"><button value="credit">Credit</button><button value="debit" class="secondary">Debit</button></div></form>
-        <button id="toggle-status" class="wide secondary" type="button"></button>
+      <section id="account-overview" class="card"><div class="heading-row"><h2>Account overview</h2><span id="status" class="badge"></span></div><p class="balance-label">Available balance</p><div id="balance" class="balance"></div><p id="account-id"></p>
+        <div class="transaction-controls"><form id="operation-form"><div class="field"><label for="amount">Transaction amount</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" value="100.00" required></div><div class="row"><button value="credit">Credit</button><button value="debit" class="secondary">Debit</button></div></form>
+          <button id="toggle-status" type="button"></button>
+        </div>
       </section>
-      <section class="card"><div class="heading-row"><h2>Transaction statement</h2><span id="stream" class="stream-status" aria-live="polite">Connecting…</span></div><p class="muted">Live credit and debit updates via Server-Sent Events. Opening balance is stored as an account creation event.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance after</th></tr></thead><tbody id="operations"></tbody></table></div></section>
+      <section id="statement" class="card statement"><div class="heading-row"><h2>Transaction statement</h2><span id="stream" class="stream-status" data-state="connecting" aria-live="polite">Connecting…</span></div><p class="statement-note">Credits and debits, in order of recording · Opening balance is recorded separately</p><div class="table-wrap" role="region" aria-label="Transaction statement, scroll horizontally for all columns" tabindex="0"><table><caption class="sr-only">Recorded transactions and balance after each operation</caption><thead><tr><th scope="col">Entry</th><th scope="col">Date</th><th scope="col">Type</th><th scope="col" class="numeric">Amount</th><th scope="col" class="numeric">Balance after</th></tr></thead><tbody id="operations"></tbody></table></div><p id="empty-ledger" class="empty-ledger" hidden>No transactions yet · Record a credit or debit to start this statement</p><p class="muted mobile-hint">Scroll the table horizontally to see every column</p></section>
     </div>
   </div>
 </main>
-<footer>Local learning project · Commands → Aggregate → Event store → Projection → Queries. The read model updates asynchronously.</footer>
+<footer><span>Local learning project · Spring Boot & Axon</span><span>Command → Event → Projection → Query · Updates may take a moment</span></footer>
 <script>
   const $ = id => document.getElementById(id);
   let selectedId, selectedAccount, stream;
-  const money = (value, currency) => new Intl.NumberFormat(undefined, {style:'currency',currency}).format(value);
-  const message = (text, error=false) => { $('message').textContent=text; $('message').className=error?'error':''; };
+  document.querySelector('.workspace-nav').addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(!link) return;
+    if(link.getAttribute('aria-disabled')==='true') {event.preventDefault();return;}
+    document.querySelectorAll('.workspace-nav a').forEach(item=>item.removeAttribute('aria-current'));
+    link.setAttribute('aria-current','location');
+  });
+  const money = (value, currency) => new Intl.NumberFormat('en-GB', {style:'currency',currency,currencyDisplay:'code'}).format(value);
+  const message = (text, error=false) => {
+    $('message').textContent=text; $('message').className=error?'error':'';
+    $('message').setAttribute('role',error?'alert':'status');
+    $('message').setAttribute('aria-live',error?'assertive':'polite');
+  };
   async function api(path, method='GET', body) {
     const response=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
     if (!response.ok) {const problem=await response.json();throw new Error(problem.detail || 'Request failed');}
@@ -45,10 +196,13 @@
   async function refreshAccounts() {
     const accounts=await api('/queries/accounts');
     $('accounts').replaceChildren();
-    if (!accounts.length) $('accounts').textContent='No accounts yet.';
+    if (!accounts.length) $('accounts').textContent='No accounts yet';
     for (const account of accounts) {
       const button=document.createElement('button');button.className='account-choice';
-      button.textContent=account.id.slice(0,8)+'… · '+money(account.balance,account.currency);
+      for (const [className,text] of [['account-ref',account.id.slice(0,8)],['account-state',account.status[0]+account.status.slice(1).toLowerCase()],['account-sum',money(account.balance,account.currency)]]) {
+        const span=document.createElement('span'); span.className=className; span.textContent=text; button.append(span);
+      }
+      button.setAttribute('aria-label','Account '+account.id+', '+money(account.balance,account.currency)+', '+account.status.toLowerCase());
       button.setAttribute('aria-pressed',account.id===selectedId);
       button.addEventListener('click',()=>selectAccount(account.id).catch(e=>message(e.message,true)));
       $('accounts').append(button);
@@ -61,16 +215,31 @@
     if (id!==selectedId) return;
     selectedAccount=statement.account;
     $('detail').hidden=false;$('empty').hidden=true;
+    document.querySelectorAll('[data-account-link]').forEach(link=>{link.removeAttribute('aria-disabled');link.removeAttribute('tabindex');});
     $('balance').textContent=money(selectedAccount.balance,selectedAccount.currency);
     $('account-id').textContent='Account '+id;
-    $('status').textContent=selectedAccount.status;
-    $('status').className='badge '+(selectedAccount.status==='SUSPENDED'?'suspended':'');
+    $('status').textContent=selectedAccount.status[0]+selectedAccount.status.slice(1).toLowerCase();
+    $('status').className='badge '+selectedAccount.status.toLowerCase();
     $('toggle-status').textContent=selectedAccount.status==='ACTIVE'?'Suspend account':'Reactivate account';
     $('operations').replaceChildren();
+    $('empty-ledger').hidden=statement.operations.length>0;
     for (const operation of statement.operations) {
       const row=document.createElement('tr');
-      for(const value of [new Date(operation.occurredAt).toLocaleString(),operation.type,money(operation.amount,selectedAccount.currency),money(operation.balanceAfter,selectedAccount.currency)]) {
-        const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+      const isCredit=operation.type==='CREDIT';
+      const date=new Date(operation.occurredAt);
+      const values=['#'+operation.sequenceNumber,date.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),isCredit?'Credit':'Debit',(isCredit?'+ ':'− ')+money(operation.amount,selectedAccount.currency),money(operation.balanceAfter,selectedAccount.currency)];
+      for(const [index,value] of values.entries()) {
+        const cell=document.createElement('td'); cell.textContent=value;
+        if(index===0) cell.className='entry-number';
+        if(index===1) {
+          const time=document.createElement('time'); time.dateTime=operation.occurredAt; time.textContent=value;
+          const clock=document.createElement('span'); clock.textContent=date.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+          time.append(document.createTextNode(' '),clock); cell.replaceChildren(time);
+        }
+        if(index===2 && isCredit) cell.className='credit';
+        if(index===3) cell.className='numeric'+(isCredit?' credit':'');
+        if(index===4) cell.className='numeric balance-after';
+        row.append(cell);
       }
       $('operations').append(row);
     }
@@ -79,11 +248,11 @@
   async function selectAccount(id) {
     stream?.close();selectedId=id;
     await refreshStatement();await refreshAccounts();
-    $('stream').textContent='Live updates connecting…';
+    $('stream').textContent='Connecting…'; $('stream').dataset.state='connecting';
     stream=new EventSource('/queries/accounts/'+id+'/watch');
-    stream.onopen=()=>{$('stream').textContent='● Live updates';};
+    stream.onopen=()=>{$('stream').textContent='Live updates'; $('stream').dataset.state='live';};
     stream.onmessage=()=>{Promise.all([refreshStatement(),refreshAccounts()]).catch(e=>message(e.message,true));};
-    stream.onerror=()=>{$('stream').textContent='Reconnecting…';};
+    stream.onerror=()=>{$('stream').textContent='Reconnecting…'; $('stream').dataset.state='reconnecting';};
   }
   async function waitForProjection(check) {
     for(let attempt=0;attempt<40;attempt++) {
@@ -93,25 +262,26 @@
     throw new Error('Command accepted; the read model is still catching up. Refresh shortly.');
   }
   async function action(form, work) {
+    form.setAttribute('aria-busy','true');
     const buttons=form.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
-    try {await work();} catch(error) {message(error.message,true);} finally {buttons.forEach(b=>b.disabled=false);}
+    try {await work();} catch(error) {message(error.message,true);} finally {buttons.forEach(b=>b.disabled=false);form.setAttribute('aria-busy','false');}
   }
   $('create-form').addEventListener('submit',event=>{event.preventDefault();action(event.currentTarget,async()=>{
     const {id}=await api('/commands/accounts','POST',{initialBalance:$('initial').value,currency:$('currency').value});
     await waitForProjection(async()=> (await refreshAccounts()).some(a=>a.id===id&&a.status==='ACTIVE'));
-    await selectAccount(id);message('Account created and activated.');
+    await selectAccount(id);message('Account created and activated');
   });});
   $('operation-form').addEventListener('submit',event=>{event.preventDefault();const type=event.submitter.value;action(event.currentTarget,async()=>{
     const id=selectedId, previousCount=(await refreshStatement()).operations.length;
     await api('/commands/accounts/'+id+'/'+type,'POST',{amount:$('amount').value});
     await waitForProjection(async()=>{const statement=await refreshStatement();return statement&&statement.operations.length>previousCount;});
-    await refreshAccounts();message(type==='credit'?'Credit recorded.':'Debit recorded.');
+    await refreshAccounts();message(type==='credit'?'Credit recorded':'Debit recorded');
   });});
   $('toggle-status').addEventListener('click',()=>action($('detail'),async()=>{
     const status=selectedAccount.status==='ACTIVE'?'SUSPENDED':'ACTIVE';
     await api('/commands/accounts/'+selectedId+'/status','PATCH',{status});
     await waitForProjection(async()=>{await refreshStatement();return selectedAccount.status===status;});
-    message('Account status updated.');
+    await refreshAccounts();message('Account status updated');
   }));
   $('refresh').addEventListener('click',()=>Promise.all([refreshAccounts(),refreshStatement()]).catch(e=>message(e.message,true)));
   window.addEventListener('beforeunload',()=>stream?.close());
